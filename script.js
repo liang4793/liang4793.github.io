@@ -18,6 +18,7 @@
     const bracket = byId('rightBracket');
     const result = byId('result');
     const glyphs = Array.from(argument.children);
+    const baseline = Number(argument.getAttribute('y'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 
     //times are in milliseconds. The wordmark pauses while the panels change places
@@ -225,22 +226,20 @@
     }
 
     function assemble(t) {
-        if (t <= 0 || t >= 2170) {
-            if (echo.style.opacity !== '0') echo.style.opacity = 0;
-            return;
-        }
+        //fade the wireframe while its edges are still visible above and below the button
+        const visibility = smooth(0, 510, t) * (1 - smooth(1550, 2220, t));
+        echo.style.opacity = 0.52 * visibility;
+        if (!visibility) return;
 
-        const enter = smooth(0, 260, t);
-        const release = smooth(1780, 2170, t);
-        const gap = smooth(290, 610, t) - smooth(1370, 1740, t);
-        const roll = -42 + 17 * smooth(60, 610, t) + 6 * smooth(1370, 1890, t) + 5 * release;
-        const zoom = radius / shellRadius * (0.94 + 0.06 * enter + 0.16 * gap) * (1 - 0.87 * release);
-        const brightness = 0.52 + 0.11 * Math.exp(-((t - 1746) ** 2) / 6500);
-        echo.style.opacity = brightness * smooth(0, 124, t) * (1 - smooth(1786, 2170, t));
-        move(shell, translate(177.225 * release, 2 * release) + ` scale(${zoom}) rotate(${roll})`);
+        const enter = smooth(0, 480, t);
+        const release = smooth(1590, 2320, t);
+        const gap = smooth(335, 650, t) - smooth(1370, 1780, t);
+        const roll = -46 + 18 * enter + 14 * smooth(0, 2220, t) + 7 * release;
+        const extent = mix(100, radius * (1 + 0.14 * gap), enter * (1 - release));
+        move(shell, `scale(${extent / shellRadius}) rotate(${roll})`);
 
         //reuse the exact closed paths at each end so no seams remain after the swap
-        const phase = t <= 290 ? 0 : t >= 1740 ? 1 : -1;
+        const phase = gap ? -1 : t < 1370 ? 0 : 1;
         if (phase >= 0 && phase === assembledAt) return;
         assembledAt = phase;
         if (gap && gap !== previousGap) prepareBands(gap);
@@ -248,7 +247,7 @@
         const shading = smooth(0.08, 0.94, gap);
         for (const band of bands) {
             const { panels, delay, rim } = band;
-            const swap = smooth(620 + delay, 1310 + delay, t);
+            const swap = smooth(650 + delay, 1310 + delay, t);
             for (const panel of panels) {
                 const { node, slot, guide } = panel;
                 const target = swap === 1 ? panels[slot] : panel;
@@ -280,7 +279,7 @@
             const up = smooth(12 * i, 150 + 12 * i, t);
             const back = smooth(1280 + 13 * i, 1450 + 13 * i, t);
             const offset = up < 1 ? -87 * up : 87 * (1 - back);
-            move(glyph, translate(0, offset));
+            glyph.setAttribute('y', baseline + offset);
             glyph.setAttribute('opacity', 1 - up + back);
         });
     }
@@ -294,12 +293,12 @@
         const open = 11 * spread * (1 - fold);
         const twist = -18 + (pointer.y - 112) * 0.055 * spread + show * 18;
 
-        move(label, translate(128 + 93.5 * fold - open));
-        move(bracket, translate(-313 * fold + open * 2));
+        move(label, translate(128 + 93 * fold - open));
+        move(bracket, translate(-320 * fold + open * 2));
         move(argument, translate(open));
         move(emblem, translate(48 - open, 37) + ` rotate(${twist}) scale(${1 - swap})`);
         emblem.setAttribute('opacity', 1 - swap);
-        move(result, translate(658.5 - 156.5 * fold + open, 42) + ` rotate(${twist}) scale(${show})`);
+        move(result, translate(668 - 160 * fold + open, 37) + ` rotate(${twist}) scale(${show})`);
         result.setAttribute('opacity', show);
         animateGlyphs(t);
     }

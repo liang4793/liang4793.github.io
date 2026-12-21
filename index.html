@@ -7,6 +7,7 @@
         <title>Liáng4793's Playground</title>
         <link rel="icon" href="./icon.ico" sizes="16x16 32x32 48x48 256x256">
         <link rel="icon" href="./icon.svg" type="image/svg+xml" sizes="any">
+        <link rel="preload" href="./fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="./style.css">
         <script src="./script.js" defer></script>
     </head>
@@ -19,95 +20,34 @@
                 <span class="caption">Redefine(the world)</span>
                 <svg class="plate" aria-hidden="true" viewBox="0 0 1000 224" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <linearGradient id="rim" x2="0" y2="1">
-                            <stop stop-color="#e5e5e6"/>
-                            <stop offset=".5" stop-color="#a7a6a3"/>
-                            <stop offset="1" stop-color="#c1bcb7"/>
+                        <linearGradient id="face" x1=".46" y1="0" x2=".54" y2="1">
+                            <stop stop-color="#ff923e"/>
+                            <stop offset=".55" stop-color="#ff7518"/>
+                            <stop offset="1" stop-color="#ff6400"/>
                         </linearGradient>
-                        <linearGradient id="metal" x2=".04" y2="1">
-                            <stop stop-color="#fff"/>
-                            <stop offset=".21" stop-color="#fffdfa"/>
-                            <stop offset=".72" stop-color="#d3d0cb"/>
-                            <stop offset=".92" stop-color="#fbf8f3"/>
-                            <stop offset="1" stop-color="#c3bdb6"/>
+                        <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+                            <stop stop-color="#ffb071"/>
+                            <stop offset="1" stop-color="#e95700"/>
                         </linearGradient>
-                        <linearGradient id="edge" x2="1" y2="0">
-                            <stop stop-color="#ca4500"/>
-                            <stop offset=".018" stop-color="#ff9029"/>
-                            <stop offset=".048" stop-color="#e34b00"/>
-                            <stop offset=".5" stop-color="#fa6400"/>
-                            <stop offset=".965" stop-color="#df4200"/>
-                            <stop offset=".988" stop-color="#ff861c"/>
-                            <stop offset="1" stop-color="#c73b00"/>
+                        <linearGradient id="rim" x1=".36" y1="0" x2=".64" y2="1">
+                            <stop stop-color="#fff" stop-opacity=".56"/>
+                            <stop offset=".5" stop-color="#fff" stop-opacity=".08"/>
+                            <stop offset="1" stop-color="#ffe0be" stop-opacity=".32"/>
                         </linearGradient>
-                        <linearGradient id="face" x1=".45" y1="0" x2=".48" y2="1">
-                            <stop stop-color="#ffb658"/>
-                            <stop offset=".048" stop-color="#ff9528"/>
-                            <stop offset=".24" stop-color="#ff8017"/>
-                            <stop offset=".56" stop-color="#ff7005"/>
-                            <stop offset=".91" stop-color="#fa6400"/>
-                            <stop offset="1" stop-color="#ff7610"/>
-                        </linearGradient>
-                        <linearGradient id="bevel" x2="0" y2="1">
-                            <stop stop-color="#ffe1ab"/>
-                            <stop offset=".085" stop-color="#ffb558"/>
-                            <stop offset=".76" stop-color="#ff8b32"/>
-                            <stop offset="1" stop-color="#ffab50"/>
-                        </linearGradient>
-                        <linearGradient id="shine">
+                        <linearGradient id="satin">
                             <stop stop-color="#fff" stop-opacity="0"/>
-                            <stop offset=".25" stop-color="#fffbdc"/>
-                            <stop offset=".63" stop-color="#fff4b7" stop-opacity=".17"/>
-                            <stop offset=".96" stop-color="#fff3d9" stop-opacity=".86"/>
+                            <stop offset=".5" stop-color="#fff9d9" stop-opacity=".2"/>
                             <stop offset="1" stop-color="#fff" stop-opacity="0"/>
                         </linearGradient>
-                        <linearGradient id="satin" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset=".035" stop-color="#fff5c7" stop-opacity="0"/>
-                            <stop offset=".12" stop-color="#fff5c7" stop-opacity=".024"/>
-                            <stop offset=".23" stop-color="#fff6ca" stop-opacity=".105"/>
-                            <stop offset=".36" stop-color="#fff7ce" stop-opacity=".24"/>
-                            <stop offset=".42" stop-color="#fff7ce" stop-opacity=".29"/>
-                            <stop offset=".46" stop-color="#fff7ce" stop-opacity=".3"/>
-                            <stop offset=".5" stop-color="#fff5ca" stop-opacity=".275"/>
-                            <stop offset=".6" stop-color="#ffedc2" stop-opacity=".12"/>
-                            <stop offset=".76" stop-color="#fff3ca" stop-opacity=".037"/>
-                            <stop offset=".92" stop-color="#fff7ce" stop-opacity="0"/>
-                        </linearGradient>
                         <radialGradient id="light">
-                            <stop stop-color="#ffdea4" stop-opacity=".52"/>
+                            <stop stop-color="#ffda86" stop-opacity=".5"/>
                             <stop offset="1" stop-color="#ffb45a" stop-opacity="0"/>
                         </radialGradient>
-                        <radialGradient id="bounce" cx=".22" cy="0" r=".78">
-                            <stop stop-color="#ffe39a" stop-opacity=".32"/>
-                            <stop offset="1" stop-color="#ffa141" stop-opacity="0"/>
-                        </radialGradient>
-                        <linearGradient id="glaze" x1=".28" y1="0" x2=".32" y2="1">
-                            <stop stop-color="#fff6d8" stop-opacity=".33"/>
-                            <stop offset=".42" stop-color="#ffcd71" stop-opacity=".09"/>
-                            <stop offset="1" stop-color="#ffb23c" stop-opacity="0"/>
-                        </linearGradient>
-                        <linearGradient id="sides" x2="1" y2="0">
-                            <stop stop-color="#ffdf8d" stop-opacity=".64"/>
-                            <stop offset=".016" stop-color="#ffb43b" stop-opacity="0"/>
-                            <stop offset=".979" stop-color="#ffb33a" stop-opacity="0"/>
-                            <stop offset="1" stop-color="#ffcd6b" stop-opacity=".51"/>
-                        </linearGradient>
-                        <linearGradient id="inlay" x2=".04" y2="1">
-                            <stop stop-color="#fa9640"/>
-                            <stop offset=".06" stop-color="#c4510a"/>
-                            <stop offset=".55" stop-color="#ab4206"/>
-                            <stop offset="1" stop-color="#de6317"/>
-                        </linearGradient>
                         <clipPath id="trim">
-                            <rect x="13" y="12" width="974" height="196" rx="21"/>
+                            <rect width="1000" height="218" rx="56"/>
                         </clipPath>
-                        <path id="t" d="M0 20h9V5h10.3v15H32v8.4H19.3v29.7c0 5.6 1.9 7.5 7.4 7.5H32V74c-2.1.4-5 .7-7.5.7C14.2 74.7 9 70.1 9 59.3V28.4H0Z"/>
-                        <path id="e" fill-rule="evenodd" d="M51.7 50.3h-41c.5 10.6 6.5 16.7 16.1 16.7 7.5 0 11.6-3.3 13.7-8.6h10.4c-2.4 10.8-11.3 17-24.3 17C10.9 75.4 0 64.8 0 47.3 0 30.2 10.8 18.6 26.1 18.6c16 0 25.6 11.8 25.6 28.1Zm-40.8-8H41c-.8-9.4-6.4-15.4-14.9-15.4-8.4 0-14.3 5.7-15.2 15.4Z"/>
-                        <path id="d" fill-rule="evenodd" d="M42 0h10.4v74H42v-8.4c-3.4 5.9-10 9.8-17.9 9.8C9.6 75.4 0 63.9 0 47s9.8-28.4 24.3-28.4c7.8 0 14.1 3.3 17.7 9.1Zm.4 47c0-12.1-6.5-19.7-16.1-19.7-9.6 0-15.8 7.7-15.8 19.7 0 12.2 6.1 19.8 15.8 19.8C36 66.8 42.4 59.2 42.4 47Z"/>
-                        <path id="n" d="M0 20h10v8c3.9-6.2 10.2-9.4 18-9.4 12.4 0 19.5 8 19.5 21.6V74H37.2V41.8c0-9.8-4.1-14.2-12.1-14.2-9.1 0-14.8 6.2-14.8 16.1V74H0Z"/>
-                        <path id="paren" d="M20.3-3h10C7.4 24.3 7.4 63.7 30.3 91h-10C-5.8 62.7-5.8 25.3 20.3-3Z"/>
                         <clipPath id="line">
-                            <rect x="439" y="-6" width="440" height="98"/>
+                            <rect x="446" y="-10" width="444" height="96"/>
                         </clipPath>
                         <g id="sphere" fill="none" stroke="#111" stroke-width="3.7">
                             <circle id="surface" r="45" fill="white" fill-opacity="0"/>
@@ -115,59 +55,28 @@
                             <path id="latitude" stroke-width="3.4" d="M-45 0H45M-38.97-22.5H38.97M-38.97 22.5H38.97"/>
                         </g>
                     </defs>
-                    <!-- Milled perimeter, recessed channel and anodised face. -->
-                    <rect width="1000" height="224" rx="34" fill="url(#rim)"/>
-                    <rect x="1.4" y="1.4" width="997.2" height="221.2" rx="32.6" fill="url(#metal)"/>
-                    <rect x="10.3" y="9.4" width="979.4" height="205.2" rx="25.5" fill="url(#inlay)" stroke="#ffd3a8" stroke-width="1.3"/>
-                    <rect x="13" y="17" width="974" height="195" rx="21" fill="url(#edge)"/>
+                    <rect width="1000" height="224" rx="56" fill="url(#edge)"/>
                     <g class="key">
-                        <rect x="13" y="12" width="974" height="196" rx="21" fill="url(#face)" stroke="url(#bevel)" stroke-width="1.6"/>
                         <g clip-path="url(#trim)">
-                            <rect x="13" y="12" width="974" height="196" fill="url(#bounce)"/>
-                            <rect x="13" y="12" width="974" height="196" fill="url(#sides)"/>
-                            <rect x="16" y="14" width="968" height="84" rx="18" fill="url(#glaze)"/>
-                            <!-- Skew the whole strip so both slanted edges stay fully transparent. -->
+                            <rect width="1000" height="218" fill="url(#face)"/>
                             <g class="sheen">
-                                <rect x="-12" y="-20" width="426" height="264" transform="skewX(-40)" fill="url(#satin)"/>
+                                <rect x="0" width="420" height="218" transform="skewX(-35)" fill="url(#satin)"/>
                             </g>
-                            <path d="M15 45Q15 14.5 38 14.5H962Q985 14.5 985 45" stroke="url(#shine)" stroke-width="2.9" fill="none"/>
-                            <path d="M14.6 156V185Q14.6 206 36 206H966Q985.4 206 985.4 185V151" fill="none" stroke="url(#shine)" stroke-width="1.7" opacity=".51"/>
-                            <circle class="hotspot" cx="0" cy="0" r="340" fill="url(#light)"/>
+                            <circle class="hotspot" cx="0" cy="0" r="360" fill="url(#light)"/>
+                            <rect x="2" y="2" width="996" height="214" rx="54" fill="none" stroke="url(#rim)" stroke-width="2"/>
                         </g>
                         <g class="type">
-                            <g transform="translate(62.25 78.55) scale(.85)" fill="#111">
+                            <g transform="translate(54 78) scale(.85)" fill="#111">
                                 <g id="emblem" transform="translate(48 37) rotate(-18)">
                                     <use href="#sphere"/>
                                 </g>
                                 <g id="label" transform="translate(128 0)">
-                                    <g id="verb">
-                                        <path fill-rule="evenodd" d="M0 74V0h32.6c17.9 0 27.9 8.1 27.9 23.1 0 11-5.7 18.2-15.3 21.2L62 74H49.8L33.7 46.5H10.5V74ZM10.5 9.2v28.1h21.4c11.7 0 17.7-5.1 17.7-14.2 0-9.3-5.8-13.9-17.7-13.9Z"/>
-                                        <use href="#e" x="65"/>
-                                        <use href="#d" x="122"/>
-                                        <use href="#e" x="180"/>
-                                        <path d="M237 20h9v-3.2c0-11.9 6.7-17.4 18.1-17.4h8.5V8h-6.2c-6.9 0-10.1 2.7-10.1 9.3V20h15v8.5h-15V74H246V28.5h-9Z"/>
-                                        <path d="M279 0h11.2v11H279zm.4 20h10.4v54h-10.4Z"/>
-                                        <use href="#n" x="300"/>
-                                        <use href="#e" x="355"/>
-                                    </g>
-                                    <g id="leftBracket">
-                                        <use href="#paren" x="417"/>
-                                    </g>
+                                    <text y="74">Redefine</text>
+                                    <text x="403" y="74">(</text>
                                     <g clip-path="url(#line)">
-                                        <g id="argument">
-                                            <use href="#t" x="451"/>
-                                            <path d="M489 0h10.3v28c3.7-6 10.1-9.4 17.8-9.4 12.4 0 19.4 8 19.4 21.6V74h-10.3V41.8c0-9.8-4-14.2-12.1-14.2-9.1 0-14.8 6.2-14.8 16.1V74H489Z"/>
-                                            <use href="#e" x="543"/>
-                                            <path d="M618 20h10.7l10.8 41.2L651.1 20h10.5l11.6 41.2L684 20h10.4l-16 54h-10.7l-11.5-40.3L644.5 74H634Z"/>
-                                            <path fill-rule="evenodd" d="M723.9 18.6c15.8 0 26.7 11.5 26.7 28.4s-10.9 28.4-26.7 28.4S697.3 63.9 697.3 47s10.8-28.4 26.6-28.4Zm0 8.7c-9.8 0-16.1 7.7-16.1 19.7 0 12.2 6.3 19.8 16.1 19.8S740 59.2 740 47c0-12-6.3-19.7-16.1-19.7Z"/>
-                                            <path d="M758 20h10v10.6c3.1-7.7 9.7-11.6 18.5-11.6h2.9v10.5h-3c-11.8 0-18 7.2-18 19.1V74H758Z"/>
-                                            <path d="M795 0h10.3v74H795Z"/>
-                                            <use href="#d" x="812"/>
-                                        </g>
+                                        <text id="argument" x="454" y="74"><tspan>t</tspan><tspan>h</tspan><tspan>e</tspan><tspan> w</tspan><tspan>o</tspan><tspan>r</tspan><tspan>l</tspan><tspan>d</tspan></text>
                                     </g>
-                                    <g id="rightBracket">
-                                        <use href="#paren" transform="translate(900 0) scale(-1 1)"/>
-                                    </g>
+                                    <text id="rightBracket" x="884" y="74">)</text>
                                     <g id="result" opacity="0">
                                         <use href="#sphere"/>
                                     </g>

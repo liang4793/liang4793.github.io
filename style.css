@@ -1,3 +1,9 @@
+@font-face {
+    font-family: "Poppins";
+    src: url("./fonts/poppins-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
 :root {
     color-scheme: light;
     --accent: #FA6400;
@@ -45,7 +51,7 @@ main {
     height: 100%;
     padding: 0;
     border: 0;
-    border-radius: 3.4cqw;
+    border-radius: 5.6cqw;
     color: #111;
     cursor: pointer;
     user-select: none;
@@ -54,15 +60,14 @@ main {
     touch-action: manipulation;
     outline: none;
     box-shadow:
-        0 .14cqw .12cqw #2d160022,
-        0 .75cqw 1.25cqw -.5cqw #6d300031,
-        0 1.65cqw 2.45cqw -.84cqw #fa64004a,
-        0 3.6cqw 6.8cqw -2.8cqw #ff801f44;
-    transition: box-shadow .28s ease;
+        0 .35cqw .6cqw -.25cqw #9d360024,
+        0 1.2cqw 2.4cqw -.8cqw #fa64003d,
+        0 3cqw 5cqw -2cqw #fa64002b;
+    transition: box-shadow .32s ease;
 }
 .launch.in-flight {
     will-change: opacity, transform;
-    transform-origin: 10% 50%;
+    transform-origin: 9.48% 50%;
 }
 .launch:focus-visible {
     outline: 2px solid #1c1c1c;
@@ -70,10 +75,9 @@ main {
 }
 .launch:is(.near, :focus-visible) {
     box-shadow:
-        0 .18cqw .15cqw #28170820,
-        0 .8cqw 1.1cqw -.45cqw #68300142,
-        0 1.8cqw 2.65cqw -.75cqw #fa640055,
-        0 4.2cqw 7.4cqw -2.4cqw #ff851739;
+        0 .45cqw .8cqw -.32cqw #9d360026,
+        0 1.6cqw 2.8cqw -.85cqw #fa64004d,
+        0 3.6cqw 6cqw -2cqw #fa640033;
 }
 .plate {
     display: block;
@@ -82,16 +86,21 @@ main {
     pointer-events: none;
     overflow: visible;
 }
+#label {
+    font: 500 98px "Poppins", Arial, sans-serif;
+    letter-spacing: -3.6px;
+    text-rendering: geometricPrecision;
+}
 .key {
     transform-origin: 50% 50%;
     transition: transform .24s cubic-bezier(.22, .8, .18, 1);
 }
-.near .key {
-    transform: translateY(-1px);
+.launch:is(.near, :focus-visible) .key {
+    transform: translateY(-2px);
 }
 .launch:is(:active, .held) .key {
-    transform: translateY(3px) scale(.997, .985);
-    transition-duration: 60ms;
+    transform: translateY(5px);
+    transition-duration: 80ms;
 }
 .hotspot {
     opacity: 0;
@@ -104,7 +113,7 @@ main {
     transform: translateX(-540px);
 }
 .launch.near .sheen {
-    animation: polish 1.24s cubic-bezier(.22, .58, .3, 1) both;
+    animation: polish 1.1s cubic-bezier(.22, .58, .3, 1) both;
 }
 @keyframes polish {
     to {
@@ -145,7 +154,7 @@ main {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .launch, .key, .launch:is(:active, .held, .near) .key {
+    .launch, .key, .launch:is(:active, .held, .near, :focus-visible) .key {
         transform: none;
         transition: none;
     }
@@ -161,12 +170,14 @@ main {
         display: none;
     }
     .launch {
+        display: grid;
+        place-items: center;
         color: ButtonText;
         border: 2px solid ButtonText;
     }
     .caption {
         position: static;
         clip-path: none;
-        font: 500 8cqw/1 sans-serif;
+        font: 500 8cqw/1 "Poppins", sans-serif;
     }
 }
