@@ -1,7 +1,7 @@
 @font-face {
     font-family: "Poppins";
-    src: url("./fonts/poppins-latin-500-normal.woff2") format("woff2");
-    font-weight: 500;
+    src: url("./fonts/poppins-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
     font-display: swap;
 }
 :root {
@@ -87,8 +87,8 @@ main {
     overflow: visible;
 }
 #label {
-    font: 500 98px "Poppins", Arial, sans-serif;
-    letter-spacing: -3.6px;
+    font: 400 98px "Poppins", Arial, sans-serif;
+    letter-spacing: -3px;
     text-rendering: geometricPrecision;
 }
 .key {
@@ -178,6 +178,6 @@ main {
     .caption {
         position: static;
         clip-path: none;
-        font: 500 8cqw/1 "Poppins", sans-serif;
+        font: 400 8cqw/1 "Poppins", sans-serif;
     }
 }
