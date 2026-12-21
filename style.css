@@ -6,23 +6,25 @@
 }
 :root {
     color-scheme: light;
+    --black: #080808;
     --accent: #FA6400;
+    color: var(--black);
     background: #fff;
+    font-family: "Poppins", Arial, sans-serif;
 }
 * {
     box-sizing: border-box;
 }
 body {
     margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
     background: #fff;
 }
-main {
-    position: relative;
+.welcome {
+    position: absolute;
+    left: 50%;
+    top: calc(50dvh - min(3svh, 32px));
+    translate: -50% -50%;
+    z-index: 1;
     width: min(65vw, 118vh, 1140px);
     width: min(65vw, 118svh, 1140px);
     aspect-ratio: 1000 / 224;
@@ -52,7 +54,7 @@ main {
     padding: 0;
     border: 0;
     border-radius: 5.6cqw;
-    color: #111;
+    color: inherit;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
@@ -69,8 +71,11 @@ main {
     will-change: opacity, transform;
     transform-origin: 9.48% 50%;
 }
+.launch:focus-visible, .preference input:focus-visible {
+    outline: 2px solid var(--black);
+    outline-offset: 4px;
+}
 .launch:focus-visible {
-    outline: 2px solid #1c1c1c;
     outline-offset: max(4px, .7cqw);
 }
 .launch:is(.near, :focus-visible) {
@@ -139,13 +144,110 @@ main {
     overflow: hidden;
     clip-path: inset(50%);
 }
+.options {
+    position: absolute;
+    top: calc(100% + clamp(12px, 2.8cqw, 34px));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: max-content;
+    max-width: 96vw;
+    text-align: center;
+    transition: opacity .32s ease, translate .32s ease;
+}
+.hint {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+    font-size: clamp(12px, 4.1vw, 13px);
+    letter-spacing: -.02em;
+    line-height: 1.6;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.hint:is([href], [role="button"]) {
+    cursor: pointer;
+}
+.hint > span {
+    grid-area: 1 / 1;
+}
+.hint .word {
+    display: inline-block;
+    white-space: nowrap;
+}
+.hint > [aria-hidden="true"] {
+    pointer-events: none;
+}
+.hint > [aria-hidden="true"] .word {
+    opacity: 0;
+}
+.hint .muted {
+    opacity: .64;
+}
+.hint svg {
+    width: .95em;
+    height: .95em;
+    vertical-align: -.08em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.preference:not([hidden]) {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.preference input {
+    appearance: none;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    padding: 3px;
+    border: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--black) 25%, white);
+    cursor: inherit;
+    transition: background-color .25s ease;
+}
+.preference input::before {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--black) 20%, transparent);
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.preference input:checked {
+    background-color: var(--accent);
+}
+.preference input:checked::before {
+    transform: translateX(16px);
+}
+.playing .options {
+    opacity: 0;
+    translate: 0 5px;
+    pointer-events: none;
+    transition-duration: .18s;
+}
 @media (max-aspect-ratio: 5/4) {
-    main {
+    .welcome {
         width: min(78vw, 1080px);
     }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 640px) {
-    main {
+    .welcome {
         width: min(90vw, 124svh, 950px);
         aspect-ratio: 1000 / 252;
     }
@@ -153,7 +255,34 @@ main {
         transform: translateY(12.22px) scaleY(.88889);
     }
 }
+.hint .compact {
+    display: none;
+}
+@media (min-width: 440px) {
+    .hint {
+        font-size: clamp(13px, 1.2vw, 16px);
+    }
+}
+@media (width < 440px) {
+    .hint .detail {
+        display: none;
+    }
+    .hint .compact {
+        display: inline;
+    }
+}
+@media (max-height: 340px) {
+    .welcome {
+        top: 43dvh;
+    }
+    .options {
+        top: calc(100% + 4px);
+    }
+}
 @media (prefers-reduced-motion: reduce) {
+    .options, .preference input, .preference input::before {
+        transition: none;
+    }
     .launch, .key, .launch:is(:active, .held, .near, :focus-visible) .key {
         transform: none;
         transition: none;
@@ -166,6 +295,12 @@ main {
     }
 }
 @media (forced-colors: active) {
+    .preference input {
+        appearance: auto;
+    }
+    .preference input::before {
+        display: none;
+    }
     .plate, .echo, #transition {
         display: none;
     }

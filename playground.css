@@ -1,0 +1,224 @@
+/* The welcome panel stays independent of the depth and rotation of the button itself. */
+:root {
+    --runway: 100svh;
+    --banner: min(26vw, 68svh, 404px);
+}
+html.enhanced {
+    scrollbar-width: none;
+}
+html.enhanced::-webkit-scrollbar {
+    display: none;
+}
+html:has(body.playing) {
+    overflow: hidden;
+}
+.enhanced .welcome {
+    position: fixed;
+}
+.welcome[inert] {
+    visibility: hidden;
+}
+.options > * {
+    opacity: var(--hint-opacity, 1);
+}
+#playground {
+    overflow: clip;
+}
+.entrance {
+    height: calc(var(--runway) + var(--banner));
+    display: grid;
+    align-items: end;
+}
+.masthead {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: var(--banner);
+    width: min(100%, 262svh, 1554px);
+    margin-inline: auto;
+    pointer-events: none;
+}
+.enhanced .masthead {
+    align-self: start;
+}
+/* Give the sticky header room to accelerate to scroll speed without moving the cards. */
+.scroll-linked .entrance {
+    --release: min(8svh, 72px);
+    height: calc(var(--runway) + var(--banner) + var(--release));
+    margin-bottom: calc(-1 * var(--release));
+}
+.scroll-linked .masthead {
+    animation: release-heading auto cubic-bezier(.333333, 0, .666667, .333333) both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--runway) - var(--release)) calc(var(--runway) + var(--release));
+}
+@keyframes release-heading {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(-1 * var(--release))); }
+}
+h1 {
+    margin: 0;
+    font-size: min(8.25vw, 21.5svh, 128px);
+    line-height: 1;
+    letter-spacing: -.052em;
+    padding-right: .052em;
+    font-weight: 400;
+    transform-origin: center 60%;
+}
+.balloon {
+    position: absolute;
+    width: 23%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+}
+.balloon.left {
+    left: 16%;
+    top: 48%;
+}
+.balloon.right {
+    left: 84%;
+    top: 52%;
+}
+.balloon canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: url("./image/balloon.webp") center / contain no-repeat;
+}
+.balloon canvas.live {
+    background: none;
+}
+.cards {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.9vw, 30px);
+    width: min(86vw, 1336px);
+    min-height: calc(100svh - var(--banner));
+    margin-inline: auto;
+    padding: 0 0 clamp(48px, 8vw, 128px);
+}
+.card {
+    width: 100%;
+    height: clamp(220px, 25vw, 380px);
+    border-radius: clamp(24px, 2.7vw, 42px);
+    background: linear-gradient(145deg, #fafafa, #f4f4f4);
+    border: 1px solid color-mix(in srgb, var(--black) 6%, transparent);
+    box-shadow: inset 0 1px 1px #fff, 0 6px 16px color-mix(in srgb, var(--black) 2%, transparent);
+}
+.scroll-linked .card {
+    animation: reveal-card auto ease-in-out both;
+    animation-timeline: scroll(root);
+    animation-range: var(--reveal-start) var(--reveal-end);
+}
+@keyframes reveal-card {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+    :root {
+        --banner: min(80vw, 436px);
+    }
+    h1 {
+        font-size: min(14.25vw, 80px);
+    }
+    .balloon {
+        width: min(33%, 180px);
+    }
+    .balloon.left {
+        left: 21%;
+        top: 21.5%;
+    }
+    .balloon.right {
+        left: 79%;
+        top: 78.5%;
+    }
+}
+@media (max-width: 680px) {
+    .cards {
+        width: 88vw;
+    }
+    .card {
+        height: auto;
+        aspect-ratio: 1.5;
+    }
+}
+
+/* A wider hit area around the narrow track makes it easy to grab with a finger. */
+.scrollbar {
+    position: fixed;
+    z-index: 3;
+    right: max(2px, env(safe-area-inset-right));
+    top: max(3.5svh, env(safe-area-inset-top));
+    bottom: max(3.5svh, env(safe-area-inset-bottom));
+    width: 24px;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+    transition: opacity .25s;
+    --rail: 5px;
+}
+.scrollbar::before, .thumb::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: var(--rail);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--black) 6%, transparent);
+    transition: width .22s ease, box-shadow .22s ease;
+}
+.thumb {
+    position: absolute;
+    width: 100%;
+    cursor: grab;
+    will-change: transform;
+}
+.thumb::before {
+    background: linear-gradient(#ff903e, var(--accent));
+}
+.scrollbar:is(:hover, :focus-visible, .dragging) {
+    --rail: 9px;
+    outline: none;
+}
+.scrollbar:is(:hover, .dragging) .thumb::before {
+    box-shadow: 0 2px 10px #fa640040;
+}
+.scrollbar:focus-visible .thumb::before {
+    outline: 2px solid var(--black);
+    outline-offset: 2px;
+}
+.scrollbar.dragging, .dragging .thumb {
+    cursor: grabbing;
+}
+.playing .scrollbar {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity .2s, visibility 0s .2s;
+}
+@media (max-width: 680px) {
+    .scrollbar {
+        --rail: 3px;
+        right: -4px;
+        width: 20px;
+    }
+    .scrollbar:is(:hover, :focus-visible, .dragging) {
+        --rail: 5px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .scrollbar, .scrollbar::before, .thumb::before {
+        transition: none;
+    }
+}
+@media (forced-colors: active) {
+    .scrollbar::before, .card {
+        border: 1px solid CanvasText;
+    }
+    .thumb::before {
+        background: ButtonText;
+    }
+}

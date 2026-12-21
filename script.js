@@ -3,6 +3,9 @@
 
     const byId = id => document.getElementById(id);
     const button = document.querySelector('.launch');
+    const hint = byId('hint');
+    const destination = button.href;
+    const openSite = byId('openSite');
     const light = document.querySelector('.hotspot');
     const echo = document.querySelector('.echo');
     const shell = byId('shell');
@@ -54,10 +57,8 @@
 
     //the icon and the full-screen transition share one wireframe
     const iconRadius = 45;
-    const arcSamples = Array.from({ length: 36 }, (_, index) => {
-        const t = (index + 1) * Math.PI / 36;
-        return { sin: Math.sin(t), cos: Math.cos(t) };
-    });
+    //control point distance for a quarter circle, projected with the meridian
+    const quarterArc = 4 / 3 * Math.tan(Math.PI / 8);
     const rings = [-0.5, 0, 0.5].map(fraction => {
         const y = iconRadius * fraction;
         return { y, r: Math.sqrt(iconRadius * iconRadius - y * y) };
@@ -71,12 +72,10 @@
         for (let i = 0; i < 4; i++) {
             const x = iconRadius * Math.cos((turn + i * Math.PI / 4) % Math.PI);
             const bend = sin * Math.sqrt(Math.max(0, iconRadius * iconRadius - x * x));
-            lines += `M0 ${-top}`;
-            for (const sample of arcSamples) {
-                const px = (x * sample.sin).toFixed(2);
-                const py = (bend * sample.sin - top * sample.cos).toFixed(2);
-                lines += `L${px} ${py}`;
-            }
+            const handle = quarterArc * x;
+            const rise = quarterArc * bend;
+            lines += `M0 ${-top}C${handle} ${rise - top} ${x} ${bend - quarterArc * top} ${x} ${bend}` +
+                `S${handle} ${rise + top} 0 ${top}`;
         }
         meridians.setAttribute('d', lines);
 
@@ -273,6 +272,9 @@
     let lastGlyphTime = -1;
 
     function animateGlyphs(t) {
+        //all letters remain hidden until the return animation begins
+        const hiddenAt = 150 + 12 * (glyphs.length - 1);
+        if (t >= hiddenAt && t <= 1280) t = hiddenAt;
         if (t === lastGlyphTime) return;
         lastGlyphTime = t;
         glyphs.forEach((glyph, i) => {
@@ -349,7 +351,7 @@
     function beginExit(now, speed, tilt) {
         const m = emblem.getScreenCTM();
         if (!m) {
-            depart();
+            finish();
             return;
         }
 
@@ -383,10 +385,7 @@
         mark.setAttribute('stroke-width', 3.7 * weight);
         parallels.setAttribute('stroke-width', 3.4 * weight);
         const bright = smooth(0.125, 0.5, p);
-        const red = Math.round(17 + 233 * bright);
-        const green = Math.round(17 + 83 * bright);
-        const blue = Math.round(17 * (1 - bright));
-        mark.setAttribute('stroke', `rgb(${red},${green},${blue})`);
+        mark.style.stroke = `color-mix(in srgb, var(--black), var(--accent) ${bright * 100}%)`;
         surface.setAttribute('fill-opacity', smooth(0.08, 0.38, p));
         transition.style.opacity = 1 - smooth(0.46, 1, p);
 
@@ -396,16 +395,26 @@
             button.style.transform = `translateX(${shift}px) scale(${1 + drift * 0.08})`;
         }
         button.style.opacity = 1 - smooth(0.02, 0.41, p);
-        frame = requestAnimationFrame(p < 1 ? draw : depart);
+        frame = requestAnimationFrame(p < 1 ? draw : finish);
     }
 
-    function depart() {
+    function finish() {
         if (departing) return;
+        if (!openSite.checked) {
+            reset();
+            if (!reduced.matches) {
+                button.animate(
+                    [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+                );
+            }
+            return;
+        }
         departing = true;
         cancelAnimationFrame(frame);
         frame = 0;
         recovery = setTimeout(reset, 4500);
-        window.location.assign(button.href);
+        window.location.assign(destination);
     }
 
     function reset() {
@@ -413,20 +422,76 @@
         clearTimeout(recovery);
         frame = spread = angle = recovery = 0;
         started = exitStart = lens = null;
-        focused = departing = false;
+        departing = false;
         leave();
+        openSite.disabled = false;
+        document.body.classList.remove('playing');
         transition.style.opacity = 0;
         echo.style.opacity = 0;
         home.insertBefore(emblem, label);
         button.classList.remove('in-flight');
         button.style.removeProperty('transform');
         button.style.removeProperty('opacity');
-        mark.setAttribute('stroke', '#111');
+        mark.style.removeProperty('stroke');
         mark.setAttribute('stroke-width', 3.7);
         parallels.setAttribute('stroke-width', 3.4);
         surface.setAttribute('fill-opacity', 0);
         compose(0);
         project(0, 0);
+        focused = button.matches(':focus-visible');
+        over = matchMedia('(hover: hover)').matches && button.matches(':hover');
+        button.classList.toggle('near', over);
+        if (focused || over) start();
+    }
+
+    function hintWords(line) {
+        return Array.from(line.querySelectorAll('.word'))
+            .filter(word => word.getClientRects().length)
+            .map(word => {
+                const { opacity, transform } = getComputedStyle(word);
+                return { word, from: { opacity: Number(opacity), transform } };
+            });
+    }
+
+    function switchHint(animate) {
+        const previous = byId(openSite.checked ? 'previewHint' : 'visitHint');
+        const next = byId(openSite.checked ? 'visitHint' : 'previewHint');
+
+        //snapshot interrupted words before cancelling, so a quick reversal never flashes a full line
+        const leaving = animate ? hintWords(previous).filter(({ from }) => from.opacity > 0) : [];
+        const entering = animate ? hintWords(next) : [];
+        hint.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+        previous.setAttribute('aria-hidden', 'true');
+        next.setAttribute('aria-hidden', 'false');
+
+        const stagger = 18;
+        const exitDuration = 140;
+        const enterAt = leaving.length ? exitDuration + (leaving.length - 1) * stagger : 0;
+        leaving.forEach(({ word, from }, i) => {
+            word.animate([from, { opacity: 0, transform: 'translateY(-.65em)' }], {
+                duration: exitDuration, delay: i * stagger, easing: 'ease-in', fill: 'backwards'
+            });
+        });
+        entering.forEach(({ word, from }, i) => {
+            const start = from.opacity ? from : { opacity: 0, transform: 'translateY(.65em)' };
+            word.animate([start, { opacity: 1, transform: 'none' }], {
+                duration: 210, delay: enterAt + i * stagger, easing: 'cubic-bezier(.2, .75, .25, 1)', fill: 'backwards'
+            });
+        });
+    }
+
+    function syncMode(animate = false) {
+        //remove link behavior in preview mode, including middle-click and modified clicks
+        for (const action of [button, hint]) {
+            if (openSite.checked) {
+                action.href = destination;
+                action.removeAttribute('role');
+            } else {
+                action.removeAttribute('href');
+                action.setAttribute('role', 'button');
+            }
+        }
+        switchHint(animate && !reduced.matches);
     }
 
     function aim(event) {
@@ -477,22 +542,27 @@
         if (event.key !== 'Enter' && event.key !== ' ') return;
         if (event.key === ' ' || event.repeat) event.preventDefault();
         if (!event.repeat) button.classList.add('held');
+        if (event.key === 'Enter' && !event.repeat && !openSite.checked) button.click();
     });
     button.addEventListener('keyup', event => {
         button.classList.remove('held');
         if (event.key === ' ') button.click();
     });
 
-    button.addEventListener('click', event => {
-        //keep native modified clicks, direct navigation and reduced-motion behavior
-        if (
-            event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-            event.altKey || event.shiftKey || reduced.matches
-        ) return;
+    function activate(event) {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (openSite.checked && (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)) return;
+        if (reduced.matches) {
+            if (!openSite.checked) button.animate([{ opacity: .65 }, { opacity: 1 }], 280);
+            return;
+        }
 
         event.preventDefault();
         if (started !== null || departing) return;
-        if (!document.querySelector('link[rel="preconnect"]')) {
+        openSite.disabled = true;
+        document.body.classList.add('playing');
+        if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+        if (openSite.checked && !document.querySelector('link[rel="preconnect"]')) {
             const connection = document.createElement('link');
             connection.rel = 'preconnect';
             connection.href = button.origin;
@@ -501,10 +571,19 @@
         sizeShell();
         started = performance.now();
         start();
-    });
+    }
 
+    button.addEventListener('click', activate);
+    hint.addEventListener('click', activate);
+    openSite.addEventListener('change', () => syncMode(true));
+    syncMode();
+    openSite.parentElement.hidden = false;
+
+    //the compact hint uses fewer words. Settle the active line when the layout changes
+    matchMedia('(width < 440px)').addEventListener('change', () => switchHint(false));
     reduced.addEventListener('change', () => {
-        if (started !== null) depart();
+        switchHint(false);
+        if (started !== null) finish();
         else reset();
     });
     window.addEventListener('resize', () => {
@@ -517,5 +596,6 @@
     });
     window.addEventListener('pageshow', event => {
         if (event.persisted) reset();
+        syncMode();
     });
 })();
