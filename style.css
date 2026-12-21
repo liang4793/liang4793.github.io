@@ -1,0 +1,172 @@
+:root {
+    color-scheme: light;
+    --accent: #FA6400;
+    background: #fff;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #fff;
+}
+main {
+    position: relative;
+    width: min(65vw, 118vh, 1140px);
+    width: min(65vw, 118svh, 1140px);
+    aspect-ratio: 1000 / 224;
+    container-type: inline-size;
+    isolation: isolate;
+}
+.echo {
+    position: absolute;
+    width: 100%;
+    height: auto;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+    color: var(--accent);
+}
+.launch {
+    display: block;
+    position: relative;
+    text-decoration: none;
+    appearance: none;
+    background: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 3.4cqw;
+    color: #111;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    outline: none;
+    box-shadow:
+        0 .14cqw .12cqw #2d160022,
+        0 .75cqw 1.25cqw -.5cqw #6d300031,
+        0 1.65cqw 2.45cqw -.84cqw #fa64004a,
+        0 3.6cqw 6.8cqw -2.8cqw #ff801f44;
+    transition: box-shadow .28s ease;
+}
+.launch.in-flight {
+    will-change: opacity, transform;
+    transform-origin: 10% 50%;
+}
+.launch:focus-visible {
+    outline: 2px solid #1c1c1c;
+    outline-offset: max(4px, .7cqw);
+}
+.launch:is(.near, :focus-visible) {
+    box-shadow:
+        0 .18cqw .15cqw #28170820,
+        0 .8cqw 1.1cqw -.45cqw #68300142,
+        0 1.8cqw 2.65cqw -.75cqw #fa640055,
+        0 4.2cqw 7.4cqw -2.4cqw #ff851739;
+}
+.plate {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+.key {
+    transform-origin: 50% 50%;
+    transition: transform .24s cubic-bezier(.22, .8, .18, 1);
+}
+.near .key {
+    transform: translateY(-1px);
+}
+.launch:is(:active, .held) .key {
+    transform: translateY(3px) scale(.997, .985);
+    transition-duration: 60ms;
+}
+.hotspot {
+    opacity: 0;
+    transition: opacity .32s;
+}
+.near .hotspot {
+    opacity: .64;
+}
+.sheen {
+    transform: translateX(-540px);
+}
+.launch.near .sheen {
+    animation: polish 1.24s cubic-bezier(.22, .58, .3, 1) both;
+}
+@keyframes polish {
+    to {
+        transform: translateX(1190px);
+    }
+}
+#transition {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+}
+.caption {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+@media (max-aspect-ratio: 5/4) {
+    main {
+        width: min(78vw, 1080px);
+    }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 640px) {
+    main {
+        width: min(90vw, 124svh, 950px);
+        aspect-ratio: 1000 / 252;
+    }
+    .type {
+        transform: translateY(12.22px) scaleY(.88889);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .launch, .key, .launch:is(:active, .held, .near) .key {
+        transform: none;
+        transition: none;
+    }
+    .launch:is(:active, .held) .key {
+        opacity: .84;
+    }
+    .hotspot, .echo, .sheen, #transition {
+        display: none;
+    }
+}
+@media (forced-colors: active) {
+    .plate, .echo, #transition {
+        display: none;
+    }
+    .launch {
+        color: ButtonText;
+        border: 2px solid ButtonText;
+    }
+    .caption {
+        position: static;
+        clip-path: none;
+        font: 500 8cqw/1 sans-serif;
+    }
+}

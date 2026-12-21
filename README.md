@@ -1,22 +1,13 @@
-# Liáng4793's Repository
-**Main website ver2.0!**  
-Thoughtfully crafted with a sleeker, more modern design — and filled with imagination and surprises.  
-If you like it, please give me a star --->
+# Liáng4793's Playground
 
-## Information
-Redefine The World With Imagination...  
+This used to be my personal website. Now it’s my playground for experimenting with web technologies.
 
-Address: [Liáng4793's Repository](https://liang4793.github.io/)   
-🔗Browse articles on: [Liang4793's Repository](https://liang4793.github.io/docs/P001-doc.html)  
-
-Any bug reports/suggestions/questions are welcome!  
-🚧🚧🚧Continuously updated🚧🚧🚧  
+Version 3.0 of my personal website is live at [liang4793.com](https://liang4793.com/). You can also get there by clicking the big **Redefine(the world)** button on [the playground’s home page](https://liang4793.github.io/).
 
 ## Poster
 <img src="https://s2.loli.net/2025/02/15/qf2SZDG3VMzljyW.png" style="width: auto; height: auto"/>
 
-<a href="https://liang4793.github.io/" target="_blank"><img src="https://s2.loli.net/2024/07/12/4FNfqDjn231UgIG.png" style="width: 160px; height: auto"></a>
-<a href="https://liang4793.github.io/" target="_blank"><img src="https://s2.loli.net/2024/07/12/EGrRQfFSNcvqxdh.png" style="width: 160px; height: auto"></a>
+<a href="https://liang4793.com/" target="_blank"><img src="https://files.seeusercontent.com/2026/09/08/Z8ww/logoBar.png" style="width: 160px; height: auto"></a>
 
 ## License
 Shield: [![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
