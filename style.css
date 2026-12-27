@@ -22,7 +22,7 @@ body {
 .welcome {
     position: absolute;
     left: 50%;
-    top: calc(50dvh - min(3svh, 32px));
+    top: calc(50svh - min(3svh, 32px));
     translate: -50% -50%;
     z-index: 1;
     width: min(65vw, 118vh, 1140px);
@@ -61,11 +61,29 @@ body {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     outline: none;
-    box-shadow:
-        0 .35cqw .6cqw -.25cqw #9d360024,
-        0 1.2cqw 2.4cqw -.8cqw #fa64003d,
-        0 3cqw 5cqw -2cqw #fa64002b;
-    transition: box-shadow .32s ease;
+    isolation: isolate;
+}
+.launch::before {
+    content: "";
+    position: absolute;
+    inset: 50% 3% 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 0 0 6cqw 6cqw;
+    background: #f3680e;
+    opacity: .21;
+    filter: blur(1.65cqw);
+    transform: translateY(1.1cqw);
+    transition: transform .28s ease, opacity .28s ease;
+}
+.launch:is(.near, :focus-visible)::before {
+    opacity: .27;
+    transform: translateY(1.5cqw);
+}
+.launch:is(:active, .held)::before {
+    opacity: .15;
+    transform: translateY(.5cqw) scaleX(.97);
+    transition-duration: 80ms;
 }
 .launch.in-flight {
     will-change: opacity, transform;
@@ -78,18 +96,17 @@ body {
 .launch:focus-visible {
     outline-offset: max(4px, .7cqw);
 }
-.launch:is(.near, :focus-visible) {
-    box-shadow:
-        0 .45cqw .8cqw -.32cqw #9d360026,
-        0 1.6cqw 2.8cqw -.85cqw #fa64004d,
-        0 3.6cqw 6cqw -2cqw #fa640033;
-}
 .plate {
     display: block;
     width: 100%;
     height: 100%;
     pointer-events: none;
     overflow: visible;
+    transition: transform .24s cubic-bezier(.22, .8, .18, 1);
+}
+.launch:is(:active, .held) .plate {
+    transform: scale(.988);
+    transition-duration: 80ms;
 }
 #label {
     font: 400 98px "Poppins", Arial, sans-serif;
@@ -273,7 +290,7 @@ body {
 }
 @media (max-height: 340px) {
     .welcome {
-        top: 43dvh;
+        top: 43svh;
     }
     .options {
         top: calc(100% + 4px);
@@ -283,7 +300,9 @@ body {
     .options, .preference input, .preference input::before {
         transition: none;
     }
-    .launch, .key, .launch:is(:active, .held, .near, :focus-visible) .key {
+    .launch:is(:active, .held, .near, :focus-visible)::before,
+    .launch:is(:active, .held) .plate, .plate, .launch::before,
+    .key, .launch:is(:active, .held, .near, :focus-visible) .key {
         transform: none;
         transition: none;
     }
@@ -301,7 +320,7 @@ body {
     .preference input::before {
         display: none;
     }
-    .plate, .echo, #transition {
+    .plate, .echo, #transition, .launch::before {
         display: none;
     }
     .launch {

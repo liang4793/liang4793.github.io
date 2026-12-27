@@ -4,6 +4,7 @@
     const byId = id => document.getElementById(id);
     const button = document.querySelector('.launch');
     const hint = byId('hint');
+    const visitAction = byId('visitAction');
     const destination = button.href;
     const openSite = byId('openSite');
     const light = document.querySelector('.hotspot');
@@ -42,8 +43,9 @@
     let started = null;
     let exitStart = null;
     let lens = null;
-    let departing = false;
-    let recovery = 0;
+    let retryOpen = false;
+    let releaseTimer = 0;
+    let pressedAt = 0;
 
     const clamp = value => Math.min(1, Math.max(0, value));
     const mix = (a, b, k) => a + (b - a) * k;
@@ -99,8 +101,7 @@
         shift,
         rim: row === 6,
         lat: (row - 2.5) * step,
-        delay: (row % 3) * 18,
-        panels: []
+        delay: (row % 3) * 18
     }));
 
     //project the endpoint tangents of a circular arc as a cubic Bezier curve
@@ -136,8 +137,6 @@
             band.half = half;
             band.cp = cp;
             band.sp = sp;
-            band.sinLat = Math.sin(band.lat);
-            band.cosLat = Math.cos(band.lat);
             band.edges = [];
             for (let j = -1; j <= 1; j++) {
                 const v = band.lat + j * half;
@@ -150,9 +149,9 @@
         }
     }
 
-    function projectPanel(panel, band, swap) {
+    function projectPanel(col, band, swap) {
         const { shift, rim, lat, half, cp, sp } = band;
-        const lon = (panel.col + 0.5 + shift * swap) * step;
+        const lon = (col + 0.5 + shift * swap) * step;
         if (rim) {
             return `M${polar(lon - half)}A400 400 0 0 1 ${polar(lon + half)}`;
         }
@@ -160,7 +159,6 @@
         const mid = lon - Math.PI;
         const left = mid - half;
         const right = mid + half;
-        panel.depth = band.sinLat * sp + band.cosLat * Math.cos(mid) * cp;
 
         let path = '';
         for (const { offset, r, h, span } of band.edges) {
@@ -184,44 +182,14 @@
     }
 
     let radius = 0;
-    let pen = 0;
-    let previousGap = 0;
-    let assembledAt = 0;
-
-    function buildShell() {
-        prepareBands(0);
-        const nodes = document.createDocumentFragment();
-        for (const band of bands) {
-            const { rim, shift } = band;
-            for (let col = 0; col < 12; col++) {
-                const node = document.createElementNS(shell.namespaceURI, 'path');
-                const slot = (col + shift + 12) % 12;
-                const guide = rim ? col % 6 === 2 : col === (shift < 0 ? 7 : 4);
-                const panel = { node, col, slot, guide };
-                panel.home = projectPanel(panel, band, 0);
-                panel.path = panel.home;
-                node.setAttribute('d', panel.home);
-                nodes.appendChild(node);
-                band.panels.push(panel);
-            }
-        }
-        shell.appendChild(nodes);
-    }
+    let previousGap = -1;
+    let closedShell = '';
 
     function sizeShell() {
         const unit = 1000 / Math.max(1, button.getBoundingClientRect().width);
         const viewport = Math.max(1, Math.min(innerWidth, innerHeight));
         radius = Math.min(468, viewport * unit * 0.37);
-        if (!bands[0].panels.length) buildShell();
-
-        pen = Math.max(0.95, Math.min(1.45, radius / unit * 0.0042)) * unit * shellRadius / radius;
-        shell.setAttribute('stroke-width', pen);
-        for (const band of bands) {
-            for (const { node, guide } of band.panels) {
-                if (band.rim) node.setAttribute('stroke-width', pen * 1.32);
-                else if (guide) node.removeAttribute('stroke-width');
-            }
-        }
+        shell.setAttribute('stroke-width', Math.max(1, Math.min(1.5, radius / unit * .0046)));
     }
 
     function assemble(t) {
@@ -237,35 +205,21 @@
         const extent = mix(100, radius * (1 + 0.14 * gap), enter * (1 - release));
         move(shell, `scale(${extent / shellRadius}) rotate(${roll})`);
 
-        //reuse the exact closed paths at each end so no seams remain after the swap
-        const phase = gap ? -1 : t < 1370 ? 0 : 1;
-        if (phase >= 0 && phase === assembledAt) return;
-        assembledAt = phase;
-        if (gap && gap !== previousGap) prepareBands(gap);
+        // A single non-scaling stroke keeps shared edges and the rim at the same weight.
+        if (!gap && previousGap === 0) return;
+        if (gap !== previousGap) prepareBands(gap);
         previousGap = gap;
-        const shading = smooth(0.08, 0.94, gap);
-        for (const band of bands) {
-            const { panels, delay, rim } = band;
-            const swap = smooth(650 + delay, 1310 + delay, t);
-            for (const panel of panels) {
-                const { node, slot, guide } = panel;
-                const target = swap === 1 ? panels[slot] : panel;
-                const path = gap ? projectPanel(panel, band, swap) : target.home;
-                if (path !== panel.path) {
-                    node.setAttribute('d', path);
-                    panel.path = path;
-                }
-                if (gap && !rim) {
-                    const visibility = 0.31 + 0.69 * smooth(-0.13, 0.68, panel.depth);
-                    node.setAttribute('opacity', mix(1, visibility, shading));
-                } else if (!rim) {
-                    node.removeAttribute('opacity');
-                }
-                if (guide) {
-                    node.setAttribute('stroke-width', pen * ((rim ? 1.32 : 1) + 0.88 * gap));
-                }
-            }
+        if (!gap && closedShell) {
+            shell.setAttribute('d', closedShell);
+            return;
         }
+        let path = '';
+        for (const band of bands) {
+            const swap = smooth(650 + band.delay, 1310 + band.delay, t);
+            for (let col = 0; col < 12; col++) path += projectPanel(col, band, swap);
+        }
+        if (!gap) closedShell = path;
+        shell.setAttribute('d', path);
     }
 
     //only the argument folds away. Its letter positions are independent of the pointer
@@ -306,7 +260,7 @@
     }
 
     function start() {
-        if (frame || reduced.matches || exitStart !== null || departing) return;
+        if (frame || reduced.matches || exitStart !== null) return;
         last = performance.now();
         frame = requestAnimationFrame(draw);
     }
@@ -383,7 +337,6 @@
 
         const weight = Math.pow(zoom, -0.81);
         mark.setAttribute('stroke-width', 3.7 * weight);
-        parallels.setAttribute('stroke-width', 3.4 * weight);
         const bright = smooth(0.125, 0.5, p);
         mark.style.stroke = `color-mix(in srgb, var(--black), var(--accent) ${bright * 100}%)`;
         surface.setAttribute('fill-opacity', smooth(0.08, 0.38, p));
@@ -398,31 +351,36 @@
         frame = requestAnimationFrame(p < 1 ? draw : finish);
     }
 
+    function setRetry(value) {
+        retryOpen = value;
+        visitAction.textContent = value ? 'Click again' : 'Click';
+    }
+
     function finish() {
-        if (departing) return;
-        if (!openSite.checked) {
-            reset();
-            if (!reduced.matches) {
-                button.animate(
-                    [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }],
-                    { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' }
-                );
-            }
+        reset();
+        if (!reduced.matches) {
+            button.animate(
+                [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }],
+                { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+            );
+        }
+        if (!openSite.checked) return;
+
+        // Some browsers require a fresh gesture after the animation. In that case
+        // the next click follows the original target="_blank" link directly.
+        const tab = window.open('', '_blank');
+        if (!tab) {
+            setRetry(true);
             return;
         }
-        departing = true;
-        cancelAnimationFrame(frame);
-        frame = 0;
-        recovery = setTimeout(reset, 4500);
-        window.location.assign(destination);
+        tab.opener = null;
+        tab.location.replace(destination);
     }
 
     function reset() {
         cancelAnimationFrame(frame);
-        clearTimeout(recovery);
-        frame = spread = angle = recovery = 0;
+        frame = spread = angle = 0;
         started = exitStart = lens = null;
-        departing = false;
         leave();
         openSite.disabled = false;
         document.body.classList.remove('playing');
@@ -434,7 +392,6 @@
         button.style.removeProperty('opacity');
         mark.style.removeProperty('stroke');
         mark.setAttribute('stroke-width', 3.7);
-        parallels.setAttribute('stroke-width', 3.4);
         surface.setAttribute('fill-opacity', 0);
         compose(0);
         project(0, 0);
@@ -481,6 +438,7 @@
     }
 
     function syncMode(animate = false) {
+        if (retryOpen) setRetry(false);
         //remove link behavior in preview mode, including middle-click and modified clicks
         for (const action of [button, hint]) {
             if (openSite.checked) {
@@ -501,9 +459,26 @@
     }
 
     function leave() {
-        if (exitStart !== null) return;
+        clearTimeout(releaseTimer);
         button.classList.remove('near', 'held');
         over = false;
+    }
+
+    // A quick tap needs enough time to depress the face, even during playback.
+    function press() {
+        clearTimeout(releaseTimer);
+        pressedAt = performance.now();
+        button.classList.add('held');
+    }
+
+    function releasePress() {
+        const remaining = 110 - (performance.now() - pressedAt);
+        clearTimeout(releaseTimer);
+        if (remaining > 0) {
+            releaseTimer = setTimeout(() => button.classList.remove('held'), remaining);
+        } else {
+            button.classList.remove('held');
+        }
     }
 
     function blur() {
@@ -524,12 +499,15 @@
     button.addEventListener('pointermove', event => {
         if (over && exitStart === null && event.pointerType !== 'touch') aim(event);
     });
-    button.addEventListener('pointerleave', leave);
+    button.addEventListener('pointerleave', event => {
+        // Touch generates a leave immediately after the finger lifts.
+        if (event.pointerType !== 'touch') leave();
+    });
     button.addEventListener('pointercancel', leave);
     button.addEventListener('pointerdown', event => {
-        if (event.button === 0) button.classList.add('held');
+        if (event.button === 0) press();
     });
-    button.addEventListener('pointerup', () => button.classList.remove('held'));
+    button.addEventListener('pointerup', releasePress);
 
     button.addEventListener('focus', () => {
         focused = button.matches(':focus-visible');
@@ -541,16 +519,25 @@
     button.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         if (event.key === ' ' || event.repeat) event.preventDefault();
-        if (!event.repeat) button.classList.add('held');
+        if (!event.repeat) press();
         if (event.key === 'Enter' && !event.repeat && !openSite.checked) button.click();
     });
     button.addEventListener('keyup', event => {
-        button.classList.remove('held');
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        releasePress();
         if (event.key === ' ') button.click();
     });
 
     function activate(event) {
         if (event.defaultPrevented || event.button !== 0) return;
+        if (started !== null) {
+            event.preventDefault();
+            return;
+        }
+        if (retryOpen && openSite.checked) {
+            setRetry(false);
+            return;
+        }
         if (openSite.checked && (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)) return;
         if (reduced.matches) {
             if (!openSite.checked) button.animate([{ opacity: .65 }, { opacity: 1 }], 280);
@@ -558,7 +545,6 @@
         }
 
         event.preventDefault();
-        if (started !== null || departing) return;
         openSite.disabled = true;
         document.body.classList.add('playing');
         if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -591,7 +577,6 @@
     });
     window.addEventListener('pagehide', () => {
         cancelAnimationFrame(frame);
-        clearTimeout(recovery);
         frame = 0;
     });
     window.addEventListener('pageshow', event => {
