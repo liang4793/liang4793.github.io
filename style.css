@@ -44,6 +44,9 @@ body {
     color: var(--accent);
 }
 .launch {
+    --press: 0;
+    --hover: 0;
+    --lift: calc(var(--hover) * (1 - var(--press)));
     display: block;
     position: relative;
     text-decoration: none;
@@ -71,19 +74,10 @@ body {
     pointer-events: none;
     border-radius: 0 0 6cqw 6cqw;
     background: #f3680e;
-    opacity: .21;
+    opacity: calc(.21 + .06 * var(--lift) - .06 * var(--press));
     filter: blur(1.65cqw);
-    transform: translateY(1.1cqw);
-    transition: transform .28s ease, opacity .28s ease;
-}
-.launch:is(.near, :focus-visible)::before {
-    opacity: .27;
-    transform: translateY(1.5cqw);
-}
-.launch:is(:active, .held)::before {
-    opacity: .15;
-    transform: translateY(.5cqw) scaleX(.97);
-    transition-duration: 80ms;
+    transform: translateY(calc(1.1cqw + .4cqw * var(--lift) - .6cqw * var(--press)))
+               scaleX(calc(1 - .03 * var(--press)));
 }
 .launch.in-flight {
     will-change: opacity, transform;
@@ -102,11 +96,7 @@ body {
     height: 100%;
     pointer-events: none;
     overflow: visible;
-    transition: transform .24s cubic-bezier(.22, .8, .18, 1);
-}
-.launch:is(:active, .held) .plate {
-    transform: scale(.988);
-    transition-duration: 80ms;
+    transform: scale(calc(1 - .017 * var(--press)));
 }
 #label {
     font: 400 98px "Poppins", Arial, sans-serif;
@@ -114,15 +104,7 @@ body {
     text-rendering: geometricPrecision;
 }
 .key {
-    transform-origin: 50% 50%;
-    transition: transform .24s cubic-bezier(.22, .8, .18, 1);
-}
-.launch:is(.near, :focus-visible) .key {
-    transform: translateY(-2px);
-}
-.launch:is(:active, .held) .key {
-    transform: translateY(5px);
-    transition-duration: 80ms;
+    transform: translateY(calc(5px * var(--press) - 2px * var(--lift)));
 }
 .hotspot {
     opacity: 0;
@@ -300,13 +282,7 @@ body {
     .options, .preference input, .preference input::before {
         transition: none;
     }
-    .launch:is(:active, .held, .near, :focus-visible)::before,
-    .launch:is(:active, .held) .plate, .plate, .launch::before,
-    .key, .launch:is(:active, .held, .near, :focus-visible) .key {
-        transform: none;
-        transition: none;
-    }
-    .launch:is(:active, .held) .key {
+    .launch:active .key {
         opacity: .84;
     }
     .hotspot, .echo, .sheen, #transition {

@@ -101,11 +101,10 @@ h1 {
 }
 .card {
     width: 100%;
-    height: clamp(220px, 25vw, 380px);
+    height: 20rem;
     border-radius: clamp(24px, 2.7vw, 42px);
     background: linear-gradient(145deg, #fafafa, #f4f4f4);
     border: 1px solid color-mix(in srgb, var(--black) 6%, transparent);
-    box-shadow: inset 0 1px 1px #fff, 0 6px 16px color-mix(in srgb, var(--black) 2%, transparent);
 }
 .scroll-linked .card {
     animation: reveal-card auto ease-in-out both;
@@ -138,10 +137,6 @@ h1 {
 @media (max-width: 680px) {
     .cards {
         width: 88vw;
-    }
-    .card {
-        height: auto;
-        aspect-ratio: 1.5;
     }
 }
 

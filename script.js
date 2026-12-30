@@ -44,8 +44,8 @@
     let exitStart = null;
     let lens = null;
     let retryOpen = false;
-    let releaseTimer = 0;
-    let pressedAt = 0;
+    let pressMotion = null;
+    let depth = 0;
 
     const clamp = value => Math.min(1, Math.max(0, value));
     const mix = (a, b, k) => a + (b - a) * k;
@@ -267,6 +267,7 @@
 
     function draw(now) {
         frame = 0;
+        updatePress(now);
         if (exitStart !== null) {
             exitFrame(now);
             return;
@@ -275,8 +276,11 @@
         const dt = Math.max(0, Math.min(50, now - last));
         last = now;
         const target = over || focused ? 1 : 0;
-        spread += (target - spread) * (1 - Math.exp(-dt / 80));
-        if (Math.abs(target - spread) < 0.001) spread = target;
+        if (spread !== target) {
+            spread += (target - spread) * (1 - Math.exp(-dt / 80));
+            if (Math.abs(target - spread) < 0.001) spread = target;
+            button.style.setProperty('--hover', spread);
+        }
         const follow = 1 - Math.exp(-dt / 65);
         pointer.x += (pointer.tx - pointer.x) * follow;
         pointer.y += (pointer.ty - pointer.y) * follow;
@@ -296,7 +300,7 @@
 
         if (elapsed >= animationLength) {
             beginExit(now, speed, tilt);
-        } else if (spread || target || started !== null) {
+        } else if (spread || target || started !== null || pressMotion) {
             frame = requestAnimationFrame(draw);
         }
     }
@@ -380,7 +384,10 @@
     function reset() {
         cancelAnimationFrame(frame);
         frame = spread = angle = 0;
-        started = exitStart = lens = null;
+        started = exitStart = lens = pressMotion = null;
+        depth = 0;
+        button.style.removeProperty('--press');
+        button.style.removeProperty('--hover');
         leave();
         openSite.disabled = false;
         document.body.classList.remove('playing');
@@ -459,26 +466,42 @@
     }
 
     function leave() {
-        clearTimeout(releaseTimer);
-        button.classList.remove('near', 'held');
+        releasePress();
+        button.classList.remove('near');
         over = false;
     }
 
-    // A quick tap needs enough time to depress the face, even during playback.
+    // A new press picks up at the current depth, even halfway through a rebound.
     function press() {
-        clearTimeout(releaseTimer);
-        pressedAt = performance.now();
-        button.classList.add('held');
+        if (reduced.matches) return;
+        const now = performance.now();
+        if (pressMotion) updatePress(now);
+        const travel = 80 - 28 * clamp(depth);
+        pressMotion = { from: depth, start: now, travel, released: null, rebound: null };
+        start();
     }
 
     function releasePress() {
-        const remaining = 110 - (performance.now() - pressedAt);
-        clearTimeout(releaseTimer);
-        if (remaining > 0) {
-            releaseTimer = setTimeout(() => button.classList.remove('held'), remaining);
+        if (pressMotion) pressMotion.released ??= performance.now();
+    }
+
+    function updatePress(now) {
+        if (!pressMotion) return;
+        const { from, start, travel, released, rebound } = pressMotion;
+        if (rebound === null) {
+            const t = smooth(0, travel, now - start);
+            depth = mix(from, 1, t);
+            // Show the bottom for one frame, then catch up by at most 24 ms.
+            if (released !== null && t === 1) {
+                pressMotion.rebound = Math.max(start + travel, released, now - 24);
+            }
         } else {
-            button.classList.remove('held');
+            const t = clamp((now - rebound) / 185);
+            // Ease out of the bottom, then settle just past the resting position.
+            depth = (1 - t) ** 3 * (1 + 3 * t - 9 * t * t);
+            if (t === 1) pressMotion = null;
         }
+        button.style.setProperty('--press', depth);
     }
 
     function blur() {
