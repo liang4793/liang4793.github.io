@@ -205,7 +205,7 @@
         const extent = mix(100, radius * (1 + 0.14 * gap), enter * (1 - release));
         move(shell, `scale(${extent / shellRadius}) rotate(${roll})`);
 
-        // A single non-scaling stroke keeps shared edges and the rim at the same weight.
+        //a single non-scaling stroke keeps shared edges and the rim at the same weight
         if (!gap && previousGap === 0) return;
         if (gap !== previousGap) prepareBands(gap);
         previousGap = gap;
@@ -370,8 +370,7 @@
         }
         if (!openSite.checked) return;
 
-        // Some browsers require a fresh gesture after the animation. In that case
-        // the next click follows the original target="_blank" link directly.
+        //some browsers block delayed popups. The next click follows the original target="_blank" link directly
         const tab = window.open('', '_blank');
         if (!tab) {
             setRetry(true);
@@ -471,7 +470,7 @@
         over = false;
     }
 
-    // A new press picks up at the current depth, even halfway through a rebound.
+    //a new press picks up at the current depth, even halfway through a rebound
     function press() {
         if (reduced.matches) return;
         const now = performance.now();
@@ -491,13 +490,13 @@
         if (rebound === null) {
             const t = smooth(0, travel, now - start);
             depth = mix(from, 1, t);
-            // Show the bottom for one frame, then catch up by at most 24 ms.
+            //show the bottom for one frame, then catch up by at most 24 ms
             if (released !== null && t === 1) {
                 pressMotion.rebound = Math.max(start + travel, released, now - 24);
             }
         } else {
             const t = clamp((now - rebound) / 185);
-            // Ease out of the bottom, then settle just past the resting position.
+            //ease out of the bottom, then settle just past the resting position
             depth = (1 - t) ** 3 * (1 + 3 * t - 9 * t * t);
             if (t === 1) pressMotion = null;
         }
@@ -523,7 +522,7 @@
         if (over && exitStart === null && event.pointerType !== 'touch') aim(event);
     });
     button.addEventListener('pointerleave', event => {
-        // Touch generates a leave immediately after the finger lifts.
+        //touch generates a leave immediately after the finger lifts
         if (event.pointerType !== 'touch') leave();
     });
     button.addEventListener('pointercancel', leave);

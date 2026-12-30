@@ -211,7 +211,9 @@ function createBalloons(elements, reduced) {
 
     //start loading on the first scroll, before the balloons enter the viewport
     if (location.protocol !== 'file:') {
-        const prepare = () => prepareModel().catch(() => { /* Keep the interactive CSS fallback. */ });
+        const prepare = () => prepareModel().catch(() => {
+            //keep the interactive CSS fallback
+        });
         if (window.scrollY) prepare();
         else window.addEventListener('scroll', prepare, { once: true, passive: true });
     }

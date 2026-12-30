@@ -1,4 +1,4 @@
-/* The welcome panel stays independent of the depth and rotation of the button itself. */
+/*the welcome panel stays independent of the depth and rotation of the button itself*/
 :root {
     --runway: 100svh;
     --banner: min(26vw, 68svh, 404px);
@@ -42,7 +42,7 @@ html:has(body.playing) {
 .enhanced .masthead {
     align-self: start;
 }
-/* Give the sticky header room to accelerate to scroll speed without moving the cards. */
+/*give the sticky header room to accelerate to scroll speed without moving the cards*/
 .scroll-linked .entrance {
     --release: min(8svh, 72px);
     height: calc(var(--runway) + var(--banner) + var(--release));
@@ -140,7 +140,7 @@ h1 {
     }
 }
 
-/* A wider hit area around the narrow track makes it easy to grab with a finger. */
+/*a wider hit area around the narrow track makes it easy to grab with a finger*/
 .scrollbar {
     position: fixed;
     z-index: 3;
